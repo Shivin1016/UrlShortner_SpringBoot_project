@@ -1,0 +1,13 @@
+# Copy to application-local.properties and set your MySQL password.
+# If root login fails, create an app user in MySQL Workbench:
+#
+# CREATE DATABASE IF NOT EXISTS urlshortner;
+# CREATE USER 'urlshortner'@'localhost' IDENTIFIED BY 'urlshortner123';
+# GRANT ALL PRIVILEGES ON urlshortner.* TO 'urlshortner'@'localhost';
+# FLUSH PRIVILEGES;
+#
+# Then set:
+# spring.datasource.username=urlshortner
+# spring.datasource.password=urlshortner123
+
+spring.datasource.password=your_mysql_password_here

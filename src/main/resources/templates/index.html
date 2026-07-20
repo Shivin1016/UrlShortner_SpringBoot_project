@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SnapLink - Premium URL Shortener</title>
+	<!-- Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	<!-- Lucide Icons -->
+	<script src="https://unpkg.com/lucide@latest"></script>
+	<style>
+		:root {
+			--bg-dark: #070913;
+			--card-bg: rgba(13, 17, 30, 0.65);
+			--border-color: rgba(255, 255, 255, 0.08);
+			--text-primary: #f8fafc;
+			--text-secondary: #94a3b8;
+			--primary-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+			--primary-hover: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #db2777 100%);
+			--accent-emerald: #10b981;
+			--error-rose: #f43f5e;
+			--font-primary: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: var(--font-primary);
+			background-color: var(--bg-dark);
+			color: var(--text-primary);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			padding: 2rem 1rem;
+			overflow-x: hidden;
+			position: relative;
+		}
+
+		/* Decorative Animated Background Glows */
+		.bg-glow-1 {
+			position: absolute;
+			width: 600px;
+			height: 600px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
+			top: -10%;
+			left: -10%;
+			z-index: 0;
+			animation: floatGlow 15s infinite alternate ease-in-out;
+		}
+
+		.bg-glow-2 {
+			position: absolute;
+			width: 500px;
+			height: 500px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, rgba(236, 72, 153, 0) 70%);
+			bottom: -10%;
+			right: -10%;
+			z-index: 0;
+			animation: floatGlow 20s infinite alternate-reverse ease-in-out;
+		}
+
+		@keyframes floatGlow {
+			0% { transform: translate(0, 0) scale(1); }
+			100% { transform: translate(40px, 60px) scale(1.1); }
+		}
+
+		.container {
+			width: 100%;
+			max-width: 640px;
+			background: var(--card-bg);
+			border: 1px solid var(--border-color);
+			border-radius: 24px;
+			backdrop-filter: blur(20px) saturate(180%);
+			-webkit-backdrop-filter: blur(20px) saturate(180%);
+			padding: 3rem 2.5rem;
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(99, 102, 241, 0.05);
+			z-index: 1;
+			position: relative;
+			animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* Logo & Header */
+		.header {
+			text-align: center;
+			margin-bottom: 2.5rem;
+		}
+
+		.logo-container {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 64px;
+			height: 64px;
+			border-radius: 18px;
+			background: rgba(255, 255, 255, 0.03);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			margin-bottom: 1.25rem;
+			position: relative;
+		}
+
+		.logo-container::before {
+			content: '';
+			position: absolute;
+			inset: -2px;
+			border-radius: 20px;
+			background: var(--primary-glow);
+			z-index: -1;
+			opacity: 0.5;
+			filter: blur(8px);
+		}
+
+		.logo-icon {
+			stroke: #a855f7;
+			width: 32px;
+			height: 32px;
+		}
+
+		h1 {
+			font-size: 2.5rem;
+			font-weight: 800;
+			letter-spacing: -0.03em;
+			margin-bottom: 0.75rem;
+			background: linear-gradient(135deg, #ffffff 30%, #e2e8f0 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.subtitle {
+			font-size: 1.05rem;
+			color: var(--text-secondary);
+			line-height: 1.6;
+			max-width: 90%;
+			margin: 0 auto;
+		}
+
+		/* Form styling */
+		.form-section {
+			margin-bottom: 1rem;
+		}
+
+		.input-label {
+			display: block;
+			font-size: 0.9rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: var(--text-secondary);
+			margin-bottom: 0.75rem;
+		}
+
+		.input-container {
+			position: relative;
+			display: flex;
+			align-items: center;
+			background: rgba(255, 255, 255, 0.02);
+			border: 1.5px solid rgba(255, 255, 255, 0.08);
+			border-radius: 16px;
+			transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+			padding: 4px;
+		}
+
+		.input-icon {
+			position: absolute;
+			left: 1.25rem;
+			stroke: var(--text-secondary);
+			transition: stroke 0.3s;
+			pointer-events: none;
+		}
+
+		.input-field {
+			width: 100%;
+			padding: 1.1rem 1rem 1.1rem 3.25rem;
+			background: transparent;
+			border: none;
+			outline: none;
+			font-family: var(--font-primary);
+			font-size: 1.05rem;
+			color: var(--text-primary);
+			border-radius: 16px;
+		}
+
+		.input-field::placeholder {
+			color: rgba(255, 255, 255, 0.25);
+		}
+
+		.input-container:focus-within {
+			border-color: rgba(168, 85, 247, 0.4);
+			box-shadow: 0 0 25px rgba(168, 85, 247, 0.15), inset 0 0 10px rgba(168, 85, 247, 0.05);
+			background: rgba(255, 255, 255, 0.04);
+		}
+
+		.input-container:focus-within .input-icon {
+			stroke: #a855f7;
+		}
+
+		/* Submit Button styling */
+		.submit-btn {
+			margin-top: 1.25rem;
+			width: 100%;
+			padding: 1.1rem;
+			font-family: var(--font-primary);
+			font-size: 1.1rem;
+			font-weight: 700;
+			color: #ffffff;
+			background: var(--primary-glow);
+			border: none;
+			border-radius: 16px;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+			position: relative;
+			overflow: hidden;
+			box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+		}
+
+		.submit-btn:hover {
+			background: var(--primary-hover);
+			box-shadow: 0 6px 24px rgba(168, 85, 247, 0.45);
+			transform: translateY(-2px);
+		}
+
+		.submit-btn:active {
+			transform: translateY(0);
+		}
+
+		/* Error message styling */
+		.error-container {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin-top: 0.75rem;
+			padding: 0.75rem 1rem;
+			background: rgba(244, 63, 94, 0.1);
+			border: 1px solid rgba(244, 63, 94, 0.2);
+			border-radius: 12px;
+			color: var(--error-rose);
+			font-size: 0.95rem;
+			animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+		}
+
+		@keyframes shake {
+			10%, 90% { transform: translate3d(-1px, 0, 0); }
+			20%, 80% { transform: translate3d(2px, 0, 0); }
+			30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+			40%, 60% { transform: translate3d(4px, 0, 0); }
+		}
+
+		/* Responsive adjustments */
+		@media (max-width: 640px) {
+			.container {
+				padding: 2.25rem 1.5rem;
+			}
+			h1 {
+				font-size: 2.1rem;
+			}
+			.subtitle {
+				font-size: 0.95rem;
+			}
+		}
+
+		/* Footer */
+		.footer {
+			margin-top: 2rem;
+			font-size: 0.85rem;
+			color: rgba(255, 255, 255, 0.25);
+			z-index: 1;
+			text-align: center;
+		}
+		
+		.footer a {
+			color: rgba(255, 255, 255, 0.4);
+			text-decoration: none;
+			transition: color 0.2s;
+		}
+		
+		.footer a:hover {
+			color: #a855f7;
+		}
+	</style>
+</head>
+<body>
+	<div class="bg-glow-1"></div>
+	<div class="bg-glow-2"></div>
+
+	<div class="container">
+		<header class="header">
+			<div class="logo-container">
+				<i data-lucide="scissors" class="logo-icon"></i>
+			</div>
+			<h1>SnapLink</h1>
+			<p class="subtitle">Shorten, simplify, and track your links with ease in a snap.</p>
+		</header>
+
+		<section class="form-section">
+			<form th:action="@{/shorten}" th:object="${shortenUrlRequest}" method="post">
+				<label class="input-label" for="url">Enter Long URL</label>
+				<div class="input-container">
+					<i data-lucide="link-2" class="input-icon"></i>
+					<input
+						id="url"
+						class="input-field"
+						type="url"
+						th:field="*{url}"
+						placeholder="https://example.com/very/long/destination/url"
+						required>
+				</div>
+				
+				<div class="error-container" th:if="${#fields.hasErrors('url')}">
+					<i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+					<span th:errors="*{url}"></span>
+				</div>
+				
+				<button class="submit-btn" type="submit">
+					<span>Shorten Link</span>
+					<i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+				</button>
+			</form>
+		</section>
+	</div>
+
+	<footer class="footer">
+		<p>&copy; 2026 SnapLink. All rights reserved. | <a href="#">Privacy</a> &bull; <a href="#">Terms</a></p>
+	</footer>
+
+	<script>
+		// Initialize Lucide icons
+		lucide.createIcons();
+	</script>
+</body>
+</html>

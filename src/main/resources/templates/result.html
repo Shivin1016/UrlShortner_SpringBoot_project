@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SnapLink - URL Created</title>
+	<!-- Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	<!-- Lucide Icons -->
+	<script src="https://unpkg.com/lucide@latest"></script>
+	<style>
+		:root {
+			--bg-dark: #070913;
+			--card-bg: rgba(13, 17, 30, 0.65);
+			--border-color: rgba(255, 255, 255, 0.08);
+			--text-primary: #f8fafc;
+			--text-secondary: #94a3b8;
+			--primary-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+			--primary-hover: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #db2777 100%);
+			--accent-emerald: #10b981;
+			--bg-shortbox: rgba(168, 85, 247, 0.08);
+			--border-shortbox: rgba(168, 85, 247, 0.25);
+			--font-primary: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: var(--font-primary);
+			background-color: var(--bg-dark);
+			color: var(--text-primary);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			padding: 2rem 1rem;
+			overflow-x: hidden;
+			position: relative;
+		}
+
+		/* Decorative Animated Background Glows */
+		.bg-glow-1 {
+			position: absolute;
+			width: 600px;
+			height: 600px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
+			top: -10%;
+			left: -10%;
+			z-index: 0;
+			animation: floatGlow 15s infinite alternate ease-in-out;
+		}
+
+		.bg-glow-2 {
+			position: absolute;
+			width: 500px;
+			height: 500px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, rgba(236, 72, 153, 0) 70%);
+			bottom: -10%;
+			right: -10%;
+			z-index: 0;
+			animation: floatGlow 20s infinite alternate-reverse ease-in-out;
+		}
+
+		@keyframes floatGlow {
+			0% { transform: translate(0, 0) scale(1); }
+			100% { transform: translate(40px, 60px) scale(1.1); }
+		}
+
+		.container {
+			width: 100%;
+			max-width: 640px;
+			background: var(--card-bg);
+			border: 1px solid var(--border-color);
+			border-radius: 24px;
+			backdrop-filter: blur(20px) saturate(180%);
+			-webkit-backdrop-filter: blur(20px) saturate(180%);
+			padding: 3rem 2.5rem;
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(99, 102, 241, 0.05);
+			z-index: 1;
+			position: relative;
+			animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.header {
+			text-align: center;
+			margin-bottom: 2.25rem;
+		}
+
+		.success-icon-container {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 64px;
+			height: 64px;
+			border-radius: 18px;
+			background: rgba(16, 185, 129, 0.1);
+			border: 1px solid rgba(16, 185, 129, 0.2);
+			margin-bottom: 1.25rem;
+			position: relative;
+		}
+
+		.success-icon-container::before {
+			content: '';
+			position: absolute;
+			inset: -2px;
+			border-radius: 20px;
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			z-index: -1;
+			opacity: 0.4;
+			filter: blur(8px);
+		}
+
+		.success-icon {
+			stroke: var(--accent-emerald);
+			width: 32px;
+			height: 32px;
+		}
+
+		h1 {
+			font-size: 2.25rem;
+			font-weight: 800;
+			letter-spacing: -0.03em;
+			margin-bottom: 0.5rem;
+			background: linear-gradient(135deg, #ffffff 30%, #e2e8f0 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.subtitle {
+			font-size: 1.05rem;
+			color: var(--text-secondary);
+			line-height: 1.6;
+		}
+
+		/* Short URL display block */
+		.short-url-box {
+			background: var(--bg-shortbox);
+			border: 1.5px dashed var(--border-shortbox);
+			border-radius: 18px;
+			padding: 1.25rem 1.5rem;
+			margin-bottom: 2rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			transition: all 0.3s;
+		}
+
+		.short-url-box:hover {
+			border-color: rgba(168, 85, 247, 0.45);
+			background: rgba(168, 85, 247, 0.12);
+		}
+
+		.short-url-content {
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+
+		.short-url-label {
+			font-size: 0.8rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #a855f7;
+			margin-bottom: 0.25rem;
+		}
+
+		.short-url-link {
+			font-size: 1.35rem;
+			font-weight: 700;
+			color: var(--text-primary);
+			text-decoration: none;
+			word-break: break-all;
+			transition: color 0.2s;
+		}
+
+		.short-url-link:hover {
+			color: #c084fc;
+		}
+
+		.copy-btn {
+			flex-shrink: 0;
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			color: var(--text-primary);
+			border-radius: 12px;
+			width: 44px;
+			height: 44px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			transition: all 0.2s;
+			position: relative;
+		}
+
+		.copy-btn:hover {
+			background: #a855f7;
+			border-color: #a855f7;
+			box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+			transform: scale(1.05);
+		}
+
+		.copy-btn:active {
+			transform: scale(0.95);
+		}
+
+		/* Tooltip for Copy success */
+		.tooltip {
+			position: absolute;
+			bottom: 125%;
+			left: 50%;
+			transform: translateX(-50%) translateY(5px);
+			background: #1e1b4b;
+			border: 1px solid rgba(168, 85, 247, 0.3);
+			color: var(--text-primary);
+			padding: 0.4rem 0.8rem;
+			border-radius: 8px;
+			font-size: 0.8rem;
+			font-weight: 600;
+			white-space: nowrap;
+			opacity: 0;
+			pointer-events: none;
+			transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+			box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+		}
+
+		.tooltip.show {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0);
+		}
+
+		/* Grid detailing other attributes */
+		.result-details {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1rem;
+			margin-bottom: 2.25rem;
+		}
+
+		.detail-item {
+			background: rgba(255, 255, 255, 0.02);
+			border: 1px solid rgba(255, 255, 255, 0.05);
+			border-radius: 14px;
+			padding: 1rem 1.25rem;
+			transition: all 0.2s;
+		}
+
+		.detail-item:hover {
+			border-color: rgba(255, 255, 255, 0.1);
+			background: rgba(255, 255, 255, 0.03);
+		}
+
+		.detail-item.full-width {
+			grid-column: span 2;
+		}
+
+		.detail-label {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: var(--text-secondary);
+			margin-bottom: 0.35rem;
+		}
+
+		.detail-value {
+			font-size: 1rem;
+			color: var(--text-primary);
+			font-weight: 500;
+			word-break: break-all;
+		}
+
+		/* Buttons/Actions */
+		.actions {
+			display: flex;
+			gap: 1rem;
+		}
+
+		.btn {
+			flex: 1;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			padding: 1.1rem;
+			border-radius: 16px;
+			font-family: var(--font-primary);
+			font-size: 1.05rem;
+			font-weight: 700;
+			text-decoration: none;
+			transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+			cursor: pointer;
+		}
+
+		.btn-primary {
+			background: var(--primary-glow);
+			color: #ffffff;
+			box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+		}
+
+		.btn-primary:hover {
+			background: var(--primary-hover);
+			box-shadow: 0 6px 24px rgba(168, 85, 247, 0.45);
+			transform: translateY(-2px);
+		}
+
+		.btn-secondary {
+			background: rgba(255, 255, 255, 0.04);
+			color: var(--text-primary);
+			border: 1.5px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.btn-secondary:hover {
+			background: rgba(255, 255, 255, 0.08);
+			border-color: rgba(255, 255, 255, 0.15);
+			transform: translateY(-2px);
+		}
+
+		.btn:active {
+			transform: translateY(0);
+		}
+
+		/* Responsive styling */
+		@media (max-width: 640px) {
+			.container {
+				padding: 2.25rem 1.5rem;
+			}
+			h1 {
+				font-size: 2rem;
+			}
+			.result-details {
+				grid-template-columns: 1fr;
+			}
+			.detail-item.full-width {
+				grid-column: span 1;
+			}
+			.actions {
+				flex-direction: column;
+			}
+		}
+
+		/* Footer */
+		.footer {
+			margin-top: 2rem;
+			font-size: 0.85rem;
+			color: rgba(255, 255, 255, 0.25);
+			z-index: 1;
+			text-align: center;
+		}
+		
+		.footer a {
+			color: rgba(255, 255, 255, 0.4);
+			text-decoration: none;
+			transition: color 0.2s;
+		}
+		
+		.footer a:hover {
+			color: #a855f7;
+		}
+	</style>
+</head>
+<body>
+	<div class="bg-glow-1"></div>
+	<div class="bg-glow-2"></div>
+
+	<div class="container">
+		<header class="header">
+			<div class="success-icon-container">
+				<i data-lucide="check-circle" class="success-icon"></i>
+			</div>
+			<h1>Short URL Created</h1>
+			<p class="subtitle">Your shortened link is ready to use and share.</p>
+		</header>
+
+		<div class="short-url-box">
+			<div class="short-url-content">
+				<span class="short-url-label">Short URL</span>
+				<a id="shortUrlLink" class="short-url-link" th:href="${response.shortUrl()}" th:text="${response.shortUrl()}" target="_blank" rel="noopener"></a>
+			</div>
+			<button id="copyBtn" class="copy-btn" title="Copy Short URL">
+				<i id="copyIcon" data-lucide="copy" style="width: 20px; height: 20px;"></i>
+				<span id="copyTooltip" class="tooltip">Copied!</span>
+			</button>
+		</div>
+
+		<div class="result-details">
+			<div class="detail-item full-width">
+				<span class="detail-label"><i data-lucide="link" style="width: 14px; height: 14px;"></i> Original URL</span>
+				<span class="detail-value" th:text="${response.originalUrl()}"></span>
+			</div>
+			<div class="detail-item">
+				<span class="detail-label"><i data-lucide="key" style="width: 14px; height: 14px;"></i> Short Code</span>
+				<span class="detail-value" th:text="${response.shortCode()}"></span>
+			</div>
+			<div class="detail-item">
+				<span class="detail-label"><i data-lucide="calendar" style="width: 14px; height: 14px;"></i> Created At</span>
+				<span class="detail-value" th:text="${response.createdAt()}"></span>
+			</div>
+			<div class="detail-item full-width" th:if="${response.expiresAt()}">
+				<span class="detail-label"><i data-lucide="clock" style="width: 14px; height: 14px;"></i> Expires At</span>
+				<span class="detail-value" th:text="${response.expiresAt()}"></span>
+			</div>
+		</div>
+
+		<div class="actions">
+			<a class="btn btn-primary" th:href="${response.shortUrl()}" target="_blank" rel="noopener">
+				<span>Open Link</span>
+				<i data-lucide="external-link" style="width: 18px; height: 18px;"></i>
+			</a>
+			<a class="btn btn-secondary" th:href="@{/}">
+				<i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+				<span>Shorten Another</span>
+			</a>
+		</div>
+	</div>
+
+	<footer class="footer">
+		<p>&copy; 2026 SnapLink. All rights reserved. | <a href="#">Privacy</a> &bull; <a href="#">Terms</a></p>
+	</footer>
+
+	<script>
+		// Initialize Lucide icons
+		lucide.createIcons();
+
+		// Copy functionality
+		const copyBtn = document.getElementById('copyBtn');
+		const copyIcon = document.getElementById('copyIcon');
+		const copyTooltip = document.getElementById('copyTooltip');
+		const shortUrlLink = document.getElementById('shortUrlLink');
+
+		copyBtn.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(shortUrlLink.textContent);
+				
+				// Change icon to check
+				copyIcon.setAttribute('data-lucide', 'check');
+				copyIcon.style.stroke = '#10b981';
+				lucide.createIcons();
+				
+				// Show tooltip
+				copyTooltip.classList.add('show');
+				
+				// Revert after 2 seconds
+				setTimeout(() => {
+					copyIcon.setAttribute('data-lucide', 'copy');
+					copyIcon.style.stroke = '';
+					lucide.createIcons();
+					copyTooltip.classList.remove('show');
+				}, 2000);
+			} catch (err) {
+				console.error('Failed to copy text: ', err);
+			}
+		});
+	</script>
+</body>
+</html>
